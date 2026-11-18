@@ -1,0 +1,25 @@
+{
+    "name": "cms89/captcha",
+    "description": "Optional Cloudflare Turnstile verification for CMS89 comments.",
+    "version": "1.0.0",
+    "type": "symfony-bundle",
+    "license": "proprietary",
+    "require": {
+        "cms89/plugin-api": "^1.1",
+        "ext-sodium": "*",
+        "php": ">=8.4",
+        "symfony/filesystem": "^8.1",
+        "symfony/form": "^8.1",
+        "symfony/framework-bundle": "^8.1",
+        "symfony/http-client": "^8.1",
+        "symfony/lock": "^8.1",
+        "symfony/security-csrf": "^8.1",
+        "symfony/twig-bundle": "^8.1",
+        "symfony/validator": "^8.1"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cms89\\Captcha\\": "src/"
+        }
+    }
+}

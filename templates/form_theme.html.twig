@@ -1,0 +1,21 @@
+{% block cms89_turnstile_row %}
+    <div class="form-row captcha-form-row">{{ form_widget(form) }}{{ form_errors(form) }}</div>
+{% endblock %}
+
+{% block cms89_turnstile_widget %}
+    <div class="captcha-verification" data-cms89-captcha{% if captcha_unavailable %} data-unavailable="true"{% endif %}>
+        <input type="hidden" id="{{ id }}" name="{{ full_name }}" value="" data-captcha-token>
+        <span class="captcha-label">Security verification</span>
+        {% if captcha_unavailable %}
+            <p class="captcha-status" role="status">Security verification is temporarily unavailable. Please retry in a moment.</p>
+        {% else %}
+            <div class="captcha-widget" data-captcha-widget data-site-key="{{ captcha_site_key }}"></div>
+            <p class="captcha-status" data-captcha-status role="status" aria-live="polite">Loading security verification…</p>
+            <button class="button button-secondary button-small captcha-retry" type="button" data-captcha-retry hidden>Retry verification</button>
+            <noscript><p class="captcha-status">JavaScript is required for security verification. Enable it before submitting your comment; your text remains in the form if submission fails.</p></noscript>
+            <script type="module" src="{{ app.request.basePath }}/bundles/cms89captcha/turnstile.js?v=1.0.0"></script>
+        {% endif %}
+        <small class="captcha-privacy">Protected by Cloudflare Turnstile.</small>
+    </div>
+    <link rel="stylesheet" href="{{ app.request.basePath }}/bundles/cms89captcha/captcha.css?v=1.0.0">
+{% endblock %}

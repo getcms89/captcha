@@ -1,0 +1,8 @@
+.captcha-verification { display:grid;justify-items:start;gap:8px;max-width:100%;margin:12px 0;color:inherit; }
+.captcha-label { font-size:.85rem;font-weight:600; }
+.captcha-widget { max-width:100%;min-width:0; }
+.captcha-status { margin:0;font-size:.8rem;line-height:1.5;color:var(--muted,currentColor); }
+.captcha-verification[data-state=error] .captcha-status { color:var(--danger,currentColor); }
+.captcha-privacy { color:var(--muted,currentColor);font-size:.72rem;line-height:1.5; }
+.captcha-retry { min-height:36px; }
+@media(pointer:coarse) { .captcha-retry { min-height:44px; } }
