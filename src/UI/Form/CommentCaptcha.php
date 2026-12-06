@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Cms89\Captcha\Infrastructure;
+namespace Cms89\Captcha\UI\Form;
 
 use App\Blog\Contracts\CommentFormExtension;
 use App\Plugins\Contracts\PluginManager;
@@ -10,7 +10,6 @@ use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Cms89\Captcha\Application\VerifyTurnstile;
 use Cms89\Captcha\CaptchaPlugin;
-use Cms89\Captcha\UI\Form\TurnstileType;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;
@@ -29,6 +28,7 @@ final readonly class CommentCaptcha implements CommentFormExtension
     ) {
     }
 
+    /** @param FormBuilderInterface<mixed> $builder */
     public function buildForm(FormBuilderInterface $builder): void
     {
         if (null !== ($settings = $this->activeSettings())) {
@@ -46,6 +46,7 @@ final readonly class CommentCaptcha implements CommentFormExtension
         }
     }
 
+    /** @param FormInterface<mixed> $form */
     public function validate(FormInterface $form): void
     {
         $settings = $this->activeSettings();
@@ -74,6 +75,7 @@ final readonly class CommentCaptcha implements CommentFormExtension
         }
     }
 
+    /** @return array<string, mixed>|null */
     private function activeSettings(): ?array
     {
         if (!$this->plugins->isEnabled('captcha')) {
