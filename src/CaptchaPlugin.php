@@ -24,8 +24,10 @@ final readonly class CaptchaPlugin implements PluginProvider, PluginActivationCh
         '3x0000000000000000000000000000000AA',
     ];
 
-    public function __construct(private CaptchaSecret $secrets, #[Autowire('%kernel.environment%')] private string $environment = 'prod')
-    {
+    public function __construct(
+        private CaptchaSecret $secrets,
+        #[Autowire('%kernel.environment%')] private string $environment = 'prod',
+    ) {
     }
 
     public function definition(): PluginDefinition

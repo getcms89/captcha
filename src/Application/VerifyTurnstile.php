@@ -18,8 +18,12 @@ final readonly class VerifyTurnstile
     }
 
     /** @param list<string> $hostnames */
-    public function verify(string $token, string $siteKey, array $hostnames, #[\SensitiveParameter] string $secret): void
-    {
+    public function verify(
+        string $token,
+        string $siteKey,
+        array $hostnames,
+        #[\SensitiveParameter] string $secret,
+    ): void {
         if ('' === trim($token) || strlen($token) > 2048) {
             throw new UserFacingError('Complete the security verification before submitting your comment.');
         }

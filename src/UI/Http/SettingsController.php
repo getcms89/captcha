@@ -66,8 +66,11 @@ final class SettingsController extends AbstractController
     }
 
     #[Route('/admin/plugins/captcha/test', name: 'admin_captcha_test', methods: ['GET', 'POST'])]
-    public function testConfiguration(Request $request, VerifyTurnstile $verifier, ?PluginListContext $list = null): Response
-    {
+    public function testConfiguration(
+        Request $request,
+        VerifyTurnstile $verifier,
+        ?PluginListContext $list = null,
+    ): Response {
         $context = $list?->parameters() ?? [];
         $plugin = $this->plugins->get('captcha');
         $problem = $this->definition->enableProblem($plugin->settings);
