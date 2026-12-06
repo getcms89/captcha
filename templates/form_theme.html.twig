@@ -13,9 +13,9 @@
             <p class="captcha-status" data-captcha-status role="status" aria-live="polite">Loading security verification…</p>
             <button class="button button-secondary button-small captcha-retry" type="button" data-captcha-retry hidden>Retry verification</button>
             <noscript><p class="captcha-status">JavaScript is required for security verification. Enable it before submitting your comment; your text remains in the form if submission fails.</p></noscript>
-            <script type="module" src="{{ app.request.basePath }}/bundles/cms89captcha/turnstile.js?v=1.0.0"></script>
+            <script type="module" src="{{ asset('bundles/cms89captcha/turnstile.js') }}"></script>
         {% endif %}
         <small class="captcha-privacy">Protected by Cloudflare Turnstile.</small>
     </div>
-    <link rel="stylesheet" href="{{ app.request.basePath }}/bundles/cms89captcha/captcha.css?v=1.0.0">
+    <link rel="stylesheet" href="{{ asset('bundles/cms89captcha/captcha.css') }}">
 {% endblock %}

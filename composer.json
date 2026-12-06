@@ -8,6 +8,7 @@
         "cms89/plugin-api": "^1.6",
         "ext-sodium": "*",
         "php": ">=8.4",
+        "symfony/asset": "^8.1",
         "symfony/filesystem": "^8.1",
         "symfony/form": "^8.1",
         "symfony/framework-bundle": "^8.1",
