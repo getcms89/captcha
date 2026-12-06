@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Captcha\UI\Form;
 
-use App\Blog\Contracts\CommentFormExtension;
+use App\Comments\Contracts\CommentFormExtension;
 use App\Plugins\Contracts\PluginManager;
 use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
@@ -17,7 +17,7 @@ use Symfony\Component\Form\FormEvent;
 use Symfony\Component\Form\FormEvents;
 use Symfony\Component\Form\FormInterface;
 
-#[AutoconfigureTag('blog.comment_form_extension')]
+#[AutoconfigureTag('comments.form_extension')]
 final readonly class CommentCaptcha implements CommentFormExtension
 {
     public function __construct(

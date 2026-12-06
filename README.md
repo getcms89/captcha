@@ -23,7 +23,7 @@ Secret replacement and removal advance the plugin settings version through a
 nonsecret revision counter. Older settings and test forms are rejected instead
 of overwriting a newer key or claiming to test an outdated configuration.
 
-The form extension uses the public `Blog\Contracts\CommentFormExtension`
+The form extension uses the public `Comments\Contracts\CommentFormExtension`
 contract. Core checks run before the extension's explicit server validation, so
 blocked floods and duplicates do not make a provider request. Disabled plugins
 render no widget and make no verification request. If an enabled plugin loses
@@ -67,4 +67,4 @@ References:
 - https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 - https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 
-The host advertises cms89/plugin-api 1.1 for the comment form and activation-readiness contracts. The CAPTCHA package requires ^1.1; the runtime API major remains 1, so existing ^1.0 plugins remain compatible.
+The CAPTCHA package requires cms89/plugin-api ^2.0, which provides the comment form and activation-readiness contracts.
