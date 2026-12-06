@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 {% block title %}Test CAPTCHA · CMS89{% endblock %}
 {% block body %}
-<div class="page-heading settings-heading"><div><p class="eyebrow">CAPTCHA</p><h1>Test saved configuration</h1><p class="muted">Verify the saved widget before enabling it for visitors.</p></div><a class="button button-secondary" href="{{ path('admin_captcha', plugin_context|default({})) }}">Back to CAPTCHA settings</a></div>
+<div class="page-heading settings-heading"><div><h1>Test saved configuration</h1><p class="muted">Verify the saved widget before enabling it for visitors.</p></div><a class="button button-secondary" href="{{ path('admin_captcha', plugin_context|default({})) }}">Back to CAPTCHA settings</a></div>
 <section class="card settings-panel">
     <p>This test works while the plugin is disabled. Complete the challenge, then submit it for server verification. It does not create a comment or run AI moderation.</p>
     {% if problem %}<div class="notice" role="status">{{ problem }} <a href="{{ path('admin_captcha', plugin_context|default({})) }}">Open settings</a></div>{% endif %}
