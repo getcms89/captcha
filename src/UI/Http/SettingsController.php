@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Cms89\Captcha\UI\Http;
 
 use App\Plugins\Contracts\PluginConflict;
+use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Cms89\Captcha\Application\VerifyTurnstile;
@@ -31,8 +32,9 @@ final class SettingsController extends AbstractController
     }
 
     #[Route('/admin/plugins/captcha', name: 'admin_captcha', methods: ['GET', 'POST'])]
-    public function settings(Request $request): Response
+    public function settings(Request $request, ?PluginListContext $list = null): Response
     {
+        $context = $list?->parameters() ?? [];
         $plugin = $this->plugins->get('captcha');
         $form = $this->createForm(SettingsType::class, [
             ...$plugin->settings, 'hostnames' => implode("\n", $plugin->settings['hostnames']),
@@ -45,7 +47,7 @@ final class SettingsController extends AbstractController
                 $this->save($form->getData());
                 $this->addFlash('success', 'CAPTCHA settings saved.');
 
-                return $this->redirectToRoute('admin_captcha', status: Response::HTTP_SEE_OTHER);
+                return $this->redirectToRoute('admin_captcha', $context, Response::HTTP_SEE_OTHER);
             } catch (PluginConflict $error) {
                 $form->addError(new FormError($error->getMessage()));
                 $status = Response::HTTP_CONFLICT;
@@ -58,12 +60,14 @@ final class SettingsController extends AbstractController
         return $this->render('@Cms89Captcha/settings.html.twig', [
             'plugin' => $plugin, 'form' => $form, 'problem' => $problem,
             'configured' => null === $problem,
+            'plugin_context' => $context,
         ], new Response(status: $status, headers: ['Cache-Control' => 'private, no-store']));
     }
 
     #[Route('/admin/plugins/captcha/test', name: 'admin_captcha_test', methods: ['GET', 'POST'])]
-    public function testConfiguration(Request $request, VerifyTurnstile $verifier): Response
+    public function testConfiguration(Request $request, VerifyTurnstile $verifier, ?PluginListContext $list = null): Response
     {
+        $context = $list?->parameters() ?? [];
         $plugin = $this->plugins->get('captcha');
         $problem = $this->definition->enableProblem($plugin->settings);
         $form = $this->createForm(TestConfigurationType::class, ['version' => $plugin->version], [
@@ -83,7 +87,7 @@ final class SettingsController extends AbstractController
                     $verifier->verify($form->get('captcha')->getData() ?? '', $plugin->settings['siteKey'], $plugin->settings['hostnames'], $secret);
                     $this->addFlash('success', 'CAPTCHA test passed. The saved widget, secret, hostname and action were verified. No comment was created.');
 
-                    return $this->redirectToRoute('admin_captcha_test', status: Response::HTTP_SEE_OTHER);
+                    return $this->redirectToRoute('admin_captcha_test', $context, Response::HTTP_SEE_OTHER);
                 } catch (\Throwable $error) {
                     $form->addError(new FormError($error instanceof \DomainException ? $error->getMessage()
                         : 'The verification test could not run. Check the saved secret and retry.'));
@@ -91,7 +95,7 @@ final class SettingsController extends AbstractController
             }
         }
 
-        return $this->render('@Cms89Captcha/test.html.twig', ['plugin' => $plugin, 'form' => $form, 'problem' => $problem], new Response(status: $status, headers: ['Cache-Control' => 'private, no-store']));
+        return $this->render('@Cms89Captcha/test.html.twig', ['plugin' => $plugin, 'form' => $form, 'problem' => $problem, 'plugin_context' => $context], new Response(status: $status, headers: ['Cache-Control' => 'private, no-store']));
     }
 
     private function save(#[\SensitiveParameter] array $data): void
