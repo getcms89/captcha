@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Cms89\Captcha\Infrastructure\Security;
 
+use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
@@ -40,7 +41,7 @@ final readonly class VaultCaptchaSecret implements CaptchaSecret
     {
         $secret = trim($secret);
         if (!preg_match('/^[\x21-\x7e]{8,4096}$/D', $secret)) {
-            throw new \DomainException('Enter a valid secret key without spaces or line breaks.');
+            throw new UserFacingError('Enter a valid secret key without spaces or line breaks.');
         }
         $this->change(function (SodiumVault $vault) use ($secret): void {
             $files = new Filesystem();

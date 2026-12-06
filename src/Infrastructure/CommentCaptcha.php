@@ -6,6 +6,7 @@ namespace Cms89\Captcha\Infrastructure;
 
 use App\Blog\Contracts\CommentFormExtension;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Cms89\Captcha\Application\VerifyTurnstile;
 use Cms89\Captcha\CaptchaPlugin;
@@ -58,16 +59,16 @@ final readonly class CommentCaptcha implements CommentFormExtension
         }
         try {
             if (!$this->definition->isConfigured($settings)) {
-                throw new \DomainException('Security verification is temporarily unavailable. Your comment has not been posted. Please retry in a moment.');
+                throw new UserFacingError('Security verification is temporarily unavailable. Your comment has not been posted. Please retry in a moment.');
             }
             $secret = $this->secrets->get();
             if (null === $secret) {
-                throw new \DomainException('Security verification is temporarily unavailable. Your comment has not been posted. Please retry in a moment.');
+                throw new UserFacingError('Security verification is temporarily unavailable. Your comment has not been posted. Please retry in a moment.');
             }
             $token = $form->get('captcha')->getData();
             $this->verifier->verify(is_string($token) ? $token : '', $settings['siteKey'], $settings['hostnames'], $secret);
         } catch (\Throwable $error) {
-            $message = $error instanceof \DomainException ? $error->getMessage()
+            $message = $error instanceof UserFacingError ? $error->getMessage()
                 : 'Security verification is temporarily unavailable. Your comment has not been posted. Please retry in a moment.';
             $form->addError(new FormError($message));
         }

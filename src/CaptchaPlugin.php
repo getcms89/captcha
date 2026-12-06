@@ -7,6 +7,7 @@ namespace Cms89\Captcha;
 use App\Plugins\Contracts\PluginActivationCheck;
 use App\Plugins\Contracts\PluginDefinition;
 use App\Plugins\Contracts\PluginProvider;
+use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -30,7 +31,7 @@ final readonly class CaptchaPlugin implements PluginProvider, PluginActivationCh
     public function definition(): PluginDefinition
     {
         return new PluginDefinition(
-            id: 'captcha', name: 'CAPTCHA', version: '1.0.0',
+            id: 'captcha', name: 'CAPTCHA', version: '1.1.0',
             description: 'Verify comment submissions with Cloudflare Turnstile. Core flood protection stays active independently.',
             settingsRoute: 'admin_captcha',
         );
@@ -40,27 +41,27 @@ final readonly class CaptchaPlugin implements PluginProvider, PluginActivationCh
     {
         $defaults = ['siteKey' => '', 'hostnames' => [], 'secretConfigured' => false, 'secretVersion' => 0];
         if (array_diff(array_keys($settings), array_keys($defaults))) {
-            throw new \DomainException('Choose valid CAPTCHA settings.');
+            throw new UserFacingError('Choose valid CAPTCHA settings.');
         }
         $values = array_replace($defaults, $settings);
         if (!is_string($values['siteKey']) || !is_array($values['hostnames']) || !array_is_list($values['hostnames'])
             || count($values['hostnames']) > 20 || !is_bool($values['secretConfigured'])
             || !is_int($values['secretVersion']) || $values['secretVersion'] < 0) {
-            throw new \DomainException('Enter a site key and up to 20 allowed hostnames.');
+            throw new UserFacingError('Enter a site key and up to 20 allowed hostnames.');
         }
         $values['siteKey'] = trim($values['siteKey']);
         if ('' !== $values['siteKey'] && !preg_match('/^[a-zA-Z0-9_-]{8,128}$/D', $values['siteKey'])) {
-            throw new \DomainException('Enter the public Turnstile site key without spaces.');
+            throw new UserFacingError('Enter the public Turnstile site key without spaces.');
         }
         $hosts = [];
         foreach ($values['hostnames'] as $hostname) {
             if (!is_string($hostname)) {
-                throw new \DomainException('Enter hostnames without a protocol, path or port.');
+                throw new UserFacingError('Enter hostnames without a protocol, path or port.');
             }
             $hostname = strtolower(rtrim(trim($hostname), '.'));
             if ('' === $hostname || strlen($hostname) > 253
                 || (!filter_var($hostname, FILTER_VALIDATE_IP) && !preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/D', $hostname))) {
-                throw new \DomainException('Enter hostnames without a protocol, path or port.');
+                throw new UserFacingError('Enter hostnames without a protocol, path or port.');
             }
             $hosts[] = $hostname;
         }

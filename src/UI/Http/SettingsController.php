@@ -7,6 +7,7 @@ namespace Cms89\Captcha\UI\Http;
 use App\Plugins\Contracts\PluginConflict;
 use App\Plugins\Contracts\PluginListContext;
 use App\Plugins\Contracts\PluginManager;
+use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Cms89\Captcha\Application\VerifyTurnstile;
 use Cms89\Captcha\CaptchaPlugin;
@@ -51,7 +52,7 @@ final class SettingsController extends AbstractController
             } catch (PluginConflict $error) {
                 $form->addError(new FormError($error->getMessage()));
                 $status = Response::HTTP_CONFLICT;
-            } catch (\DomainException $error) {
+            } catch (UserFacingError $error) {
                 $form->addError(new FormError($error->getMessage()));
             }
         }
@@ -83,13 +84,13 @@ final class SettingsController extends AbstractController
                 $form->addError(new FormError($problem));
             } else {
                 try {
-                    $secret = $this->secrets->get() ?? throw new \DomainException('The saved secret is unavailable.');
+                    $secret = $this->secrets->get() ?? throw new UserFacingError('The saved secret is unavailable.');
                     $verifier->verify($form->get('captcha')->getData() ?? '', $plugin->settings['siteKey'], $plugin->settings['hostnames'], $secret);
                     $this->addFlash('success', 'CAPTCHA test passed. The saved widget, secret, hostname and action were verified. No comment was created.');
 
                     return $this->redirectToRoute('admin_captcha_test', $context, Response::HTTP_SEE_OTHER);
                 } catch (\Throwable $error) {
-                    $form->addError(new FormError($error instanceof \DomainException ? $error->getMessage()
+                    $form->addError(new FormError($error instanceof UserFacingError ? $error->getMessage()
                         : 'The verification test could not run. Check the saved secret and retry.'));
                 }
             }
@@ -102,11 +103,11 @@ final class SettingsController extends AbstractController
     {
         $replacement = trim($data['secret']);
         if ($data['removeSecret'] && '' !== $replacement) {
-            throw new \DomainException('Choose either a replacement secret or removal of the saved secret.');
+            throw new UserFacingError('Choose either a replacement secret or removal of the saved secret.');
         }
         $lock = $this->locks->createLock('captcha.settings', 30);
         if (!$lock->acquire()) {
-            throw new \DomainException('Another CAPTCHA settings change is in progress. Please retry.');
+            throw new UserFacingError('Another CAPTCHA settings change is in progress. Please retry.');
         }
         try {
             $current = $this->plugins->get('captcha');
@@ -116,7 +117,7 @@ final class SettingsController extends AbstractController
             try {
                 $previous = $this->secrets->get();
             } catch (\Throwable) {
-                throw new \DomainException('The saved secret could not be read. Check the server secret storage before changing it.');
+                throw new UserFacingError('The saved secret could not be read. Check the server secret storage before changing it.');
             }
             $changesSecret = $data['removeSecret'] || '' !== $replacement;
             $settings = $this->definition->normalizeSettings([
@@ -127,7 +128,7 @@ final class SettingsController extends AbstractController
                 'secretVersion' => $current->settings['secretVersion'] + (int) $changesSecret,
             ]);
             if ($current->enabled && !$this->definition->isConfigured($settings)) {
-                throw new \DomainException('Disable the CAPTCHA plugin before removing its required settings.');
+                throw new UserFacingError('Disable the CAPTCHA plugin before removing its required settings.');
             }
             try {
                 if ($data['removeSecret']) {
@@ -141,10 +142,10 @@ final class SettingsController extends AbstractController
                     try {
                         null === $previous ? $this->secrets->remove() : $this->secrets->set($previous);
                     } catch (\Throwable) {
-                        throw new \DomainException('Settings could not be saved and the previous secret could not be restored. Check the server secret storage and save it again.');
+                        throw new UserFacingError('Settings could not be saved and the previous secret could not be restored. Check the server secret storage and save it again.');
                     }
                 }
-                throw $error instanceof PluginConflict || $error instanceof \DomainException ? $error : new \DomainException('CAPTCHA settings could not be saved. Check the server secret storage and retry.');
+                throw $error instanceof PluginConflict || $error instanceof UserFacingError ? $error : new UserFacingError('CAPTCHA settings could not be saved. Check the server secret storage and retry.');
             }
         } finally {
             $lock->release();
