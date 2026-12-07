@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Captcha\Application;
 
-use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\CaptchaPlugin;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 

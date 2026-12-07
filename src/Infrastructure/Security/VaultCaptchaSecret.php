@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Cms89\Captcha\Infrastructure\Security;
 
-use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Bundle\FrameworkBundle\Secrets\SodiumVault;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

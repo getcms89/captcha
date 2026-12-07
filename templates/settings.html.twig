@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends '@cms/base.html.twig' %}
 {% block title %}CAPTCHA · CMS89{% endblock %}
 {% block body %}
 <div class="page-heading settings-heading"><div><h1>CAPTCHA</h1><p class="muted">Add Cloudflare Turnstile verification to comment submissions.</p></div><a class="button button-secondary" href="{{ path('admin_plugins', plugin_context.plugins|default({})|merge({_fragment: 'plugin-captcha'})) }}">Back to Plugins</a></div>

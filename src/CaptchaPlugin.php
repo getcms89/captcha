@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Cms89\Captcha;
 
-use App\Plugins\Contracts\PluginActivationCheck;
-use App\Plugins\Contracts\PluginDefinition;
-use App\Plugins\Contracts\PluginProvider;
-use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
+use Cms89\Cms\Plugins\Contracts\PluginActivationCheck;
+use Cms89\Cms\Plugins\Contracts\PluginDefinition;
+use Cms89\Cms\Plugins\Contracts\PluginProvider;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
@@ -33,7 +33,7 @@ final readonly class CaptchaPlugin implements PluginProvider, PluginActivationCh
     public function definition(): PluginDefinition
     {
         return new PluginDefinition(
-            id: 'captcha', name: 'CAPTCHA', version: '2.0.0', apiVersion: 2,
+            id: 'captcha', name: 'CAPTCHA', version: '2.0.0', apiVersion: 3,
             description: 'Verify comment submissions with Cloudflare Turnstile. Core flood protection stays active independently.',
             settingsRoute: 'admin_captcha',
         );

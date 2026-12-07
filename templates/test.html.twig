@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends '@cms/base.html.twig' %}
 {% block title %}Test CAPTCHA · CMS89{% endblock %}
 {% block body %}
 <div class="page-heading settings-heading"><div><h1>Test saved configuration</h1><p class="muted">Verify the saved widget before enabling it for visitors.</p></div><a class="button button-secondary" href="{{ path('admin_captcha', plugin_context|default({})) }}">Back to CAPTCHA settings</a></div>

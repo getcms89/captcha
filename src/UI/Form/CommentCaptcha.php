@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Cms89\Captcha\UI\Form;
 
-use App\Comments\Contracts\CommentFormExtension;
-use App\Plugins\Contracts\PluginManager;
-use App\Shared\Error\UserFacingError;
 use Cms89\Captcha\Application\CaptchaSecret;
 use Cms89\Captcha\Application\VerifyTurnstile;
 use Cms89\Captcha\CaptchaPlugin;
+use Cms89\Cms\Comments\Contracts\CommentFormExtension;
+use Cms89\Cms\Plugins\Contracts\PluginManager;
+use Cms89\Cms\Shared\Error\UserFacingError;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormError;

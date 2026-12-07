@@ -1,11 +1,10 @@
 {
     "name": "cms89/captcha",
     "description": "Optional Cloudflare Turnstile verification for CMS89 comments.",
-    "version": "2.0.0",
     "type": "symfony-bundle",
-    "license": "proprietary",
+    "license": "GPL-3.0-or-later",
     "require": {
-        "cms89/plugin-api": "^2.0",
+        "cms89/plugin-api": "^3.0",
         "ext-sodium": "*",
         "php": ">=8.4",
         "symfony/asset": "^8.1",
