@@ -33,7 +33,7 @@ final readonly class CaptchaPlugin implements PluginProvider, PluginActivationCh
     public function definition(): PluginDefinition
     {
         return new PluginDefinition(
-            id: 'captcha', name: 'CAPTCHA', version: '2.0.0', apiVersion: 3,
+            id: 'captcha', name: 'CAPTCHA', package: 'cms89/captcha', apiVersion: 3,
             description: 'Verify comment submissions with Cloudflare Turnstile. Core flood protection stays active independently.',
             settingsRoute: 'admin_captcha',
         );

@@ -67,4 +67,4 @@ References:
 - https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 - https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 
-The CAPTCHA package requires cms89/plugin-api ^2.0, which provides the comment form and activation-readiness contracts.
+The CAPTCHA package requires cms89/plugin-api ^3.0, which provides the comment form and activation-readiness contracts.
