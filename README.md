@@ -68,3 +68,7 @@ References:
 - https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 
 The CAPTCHA package requires cms89/plugin-api ^3.0, which provides the comment form and activation-readiness contracts.
+
+## About this repository
+
+This plugin is part of [CMS89](https://github.com/Arvi89/cms89), free software under the GNU General Public License v3.0 or later. It is developed in the CMS89 monorepo, in `packages/captcha`; this repository is a read-only copy for Composer, so send issues and pull requests to the monorepo.
