@@ -88,8 +88,8 @@ final class SettingsController extends AbstractController
             } else {
                 try {
                     $secret = $this->secrets->get() ?? throw new UserFacingError('The saved secret is unavailable.');
-                    $verifier->verify($form->get('captcha')->getData() ?? '', $plugin->settings['siteKey'], $plugin->settings['hostnames'], $secret);
-                    $this->addFlash('success', 'CAPTCHA test passed. The saved widget, secret, hostname and action were verified. No comment was created.');
+                    $verifier->verify($form->get('captcha')->getData() ?? '', TestConfigurationType::ACTION, $plugin->settings['siteKey'], $plugin->settings['hostnames'], $secret);
+                    $this->addFlash('success', 'CAPTCHA test passed. The saved widget, secret, hostname and action were verified. Nothing was sent.');
 
                     return $this->redirectToRoute('admin_captcha_test', $context, Response::HTTP_SEE_OTHER);
                 } catch (\Throwable $error) {

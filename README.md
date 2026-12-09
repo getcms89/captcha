@@ -1,7 +1,10 @@
 # CAPTCHA
 
-Optional Cloudflare Turnstile verification for blog comments. It is independent
-of AI moderation and the core account/IP flood and duplicate protections.
+Optional Cloudflare Turnstile verification for every public form: comments,
+account sign-up, password reset and verification email requests, and the forms
+of plugins such as Contact form and Classifieds. Sign-in is never checked, so a
+broken setup cannot lock anyone out of their account. It adds to the CMS's own
+hidden anti-spam field and comment rate limits, which stay active without it.
 
 ## Setup
 
@@ -9,35 +12,48 @@ of AI moderation and the core account/IP flood and duplicate protections.
 2. Open **Plugins → CAPTCHA** and save the public site key, allowed hostnames
    (one per line, without a scheme/path/port), and secret key.
 3. Open **Test saved configuration** and complete its challenge while disabled.
-   This validates the saved secret and hostname without creating a comment or AI check.
-4. Enable **CAPTCHA** from Plugins, then try a comment on a published post.
+   This validates the saved secret and hostname without sending any form.
+4. Enable **CAPTCHA** from Plugins, then try a comment or a contact message.
    It cannot be enabled before setup is complete.
 
 The secret is encrypted in Symfony's SodiumVault under
 `var/plugin-secrets/<environment>/captcha`, outside the web root and database.
 Back up that directory securely with the database. Blank secret input preserves
 the saved value. Disable the plugin before removing required settings. Disabling
-preserves its settings, secret and existing comments.
+preserves its settings and secret, and changes nothing already sent.
 
 Secret replacement and removal advance the plugin settings version through a
 nonsecret revision counter. Older settings and test forms are rejected instead
 of overwriting a newer key or claiming to test an outdated configuration.
 
-The form extension uses the public `Comments\Contracts\CommentFormExtension`
-contract. Core checks run before the extension's explicit server validation, so
-blocked floods and duplicates do not make a provider request. Disabled plugins
-render no widget and make no verification request. If an enabled plugin loses
-its required configuration or the provider is unavailable, new comments remain
-blocked with their text preserved. A stale already-open form remains usable when
-the administrator disables the plugin; its obsolete token is ignored.
+The check is a `Forms\Contracts\PublicFormProtection`, so it reaches every form
+marked with the `public_form` option, including those of plugins written later.
+It runs after the form's own fields and the CMS's hidden field pass, so an
+incomplete or obviously automated submission makes no provider request. A
+disabled plugin renders no widget and makes no verification request. If an
+enabled plugin loses its required configuration or the provider is unavailable,
+public forms stay blocked with what visitors wrote preserved. A form opened
+before the administrator disabled the plugin can still be sent; its obsolete
+token is ignored.
+
+The widget and its messages follow the site's language. English and French are
+included, in the `captcha` translation domain.
 
 ## Validation and assets
 
 The browser loads Cloudflare's exact script URL only on a protected form.
 The server makes a bounded HTTPS request using a non-traceable Symfony client.
-It sends only the token and secret, never comment text, username, email or IP.
+It sends only the token and secret, never what visitors wrote, usernames, emails or IPs.
 Cloudflare's result must contain boolean success, an explicitly allowed hostname,
-and action `blog_comment`. Tokens are single use and expire after five minutes.
+and the form's own action: its `public_form` purpose, such as `comment`,
+`contact` or `register`, or `captcha_test` for the settings test. A token solved
+on one form is refused by every other. Tokens are single use and expire after
+five minutes. Verification runs before a form's own rate limits, so a network
+whose tokens Cloudflare refuses 30 times in 10 minutes (the
+`cms89_captcha_verification` rate limiter) gets its forms refused without a
+request until the window moves on. A network is an IPv4 address or an IPv6
+/64. Checks that pass never count, so a busy shared network is not held back,
+and a missing token is refused without a request and does not count either.
 No client-side checkbox alone is trusted. The public module handles blocked
 scripts, error/expiry callbacks, explicit retry, and browser back/forward-cache
 restoration without retaining a spent token.
@@ -67,7 +83,7 @@ References:
 - https://developers.cloudflare.com/turnstile/troubleshooting/testing/
 - https://developers.cloudflare.com/turnstile/reference/content-security-policy/
 
-The CAPTCHA package requires cms89/plugin-api ^3.0, which provides the comment form and activation-readiness contracts.
+The CAPTCHA package requires cms89/plugin-api ^4.0, which provides the public form protection and activation-readiness contracts.
 
 ## About this repository
 

@@ -12,10 +12,13 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 final class TestConfigurationType extends AbstractType
 {
+    /** The Turnstile action of the administrator's test, kept apart from every public form's. */
+    public const string ACTION = 'captcha_test';
+
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('captcha', TurnstileType::class, ['mapped' => false, 'site_key' => $options['site_key'], 'unavailable' => $options['unavailable']])
+            ->add('captcha', TurnstileType::class, ['mapped' => false, 'site_key' => $options['site_key'], 'action' => self::ACTION, 'unavailable' => $options['unavailable']])
             ->add('version', HiddenType::class, ['constraints' => [new Assert\NotBlank(), new Assert\Regex('/^[0-9]{1,10}$/D')]]);
     }
 

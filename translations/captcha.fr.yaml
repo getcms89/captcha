@@ -1,0 +1,18 @@
+Security verification: Vérification de sécurité
+Loading security verification…: Chargement de la vérification de sécurité…
+Retry verification: Relancer la vérification
+Protected by Cloudflare Turnstile.: Protégé par Cloudflare Turnstile.
+JavaScript is required for security verification. Turn it on before sending the form.: La vérification de sécurité nécessite JavaScript. Activez-le avant d’envoyer le formulaire.
+Security verification is temporarily unavailable. Please try again in a moment.: La vérification de sécurité est momentanément indisponible. Réessayez dans un instant.
+Checking security verification…: Vérification de sécurité en cours…
+Verification complete. You can send the form.: Vérification terminée. Vous pouvez envoyer le formulaire.
+Verification expired. Please complete it again.: La vérification a expiré. Recommencez-la.
+Verification could not be completed. Please retry.: La vérification n’a pas abouti. Réessayez.
+Verification timed out. Please retry.: La vérification a pris trop de temps. Réessayez.
+Complete security verification before sending. What you wrote has been kept.: Terminez la vérification de sécurité avant d’envoyer. Votre texte a été conservé.
+Security verification could not load. Allow Cloudflare verification and retry. What you wrote has been kept.: La vérification de sécurité n’a pas pu se charger. Autorisez la vérification Cloudflare et réessayez. Votre texte a été conservé.
+Complete the security verification before sending the form.: Terminez la vérification de sécurité avant d’envoyer le formulaire.
+Security verification is temporarily unavailable. Nothing was sent. Please try again in a moment.: La vérification de sécurité est momentanément indisponible. Rien n’a été envoyé. Réessayez dans un instant.
+Security verification failed or expired. Please complete it again. Nothing was sent.: La vérification de sécurité a échoué ou expiré. Recommencez-la. Rien n’a été envoyé.
+Security verification could not be matched to this form. Please reload the page and try again. Nothing was sent.: La vérification de sécurité ne correspond pas à ce formulaire. Rechargez la page et réessayez. Rien n’a été envoyé.
+Too many failed verifications from your network. Please wait a few minutes and try again. Nothing was sent.: Trop de vérifications échouées depuis votre réseau. Patientez quelques minutes et réessayez. Rien n’a été envoyé.

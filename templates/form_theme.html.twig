@@ -3,19 +3,29 @@
 {% endblock %}
 
 {% block cms89_turnstile_widget %}
+    {%- set language = captcha_language -%}
     <div class="captcha-verification" data-cms89-captcha{% if captcha_unavailable %} data-unavailable="true"{% endif %}>
         <input type="hidden" id="{{ id }}" name="{{ full_name }}" value="" data-captcha-token>
-        <span class="captcha-label">Security verification</span>
+        <span class="captcha-label">{{ 'Security verification'|trans({}, 'captcha', language) }}</span>
         {% if captcha_unavailable %}
-            <p class="captcha-status" role="status">Security verification is temporarily unavailable. Please retry in a moment.</p>
+            <p class="captcha-status" role="status">{{ 'Security verification is temporarily unavailable. Please try again in a moment.'|trans({}, 'captcha', language) }}</p>
         {% else %}
-            <div class="captcha-widget" data-captcha-widget data-site-key="{{ captcha_site_key }}"></div>
-            <p class="captcha-status" data-captcha-status role="status" aria-live="polite">Loading security verification…</p>
-            <button class="button button-secondary button-small captcha-retry" type="button" data-captcha-retry hidden>Retry verification</button>
-            <noscript><p class="captcha-status">JavaScript is required for security verification. Enable it before submitting your comment; your text remains in the form if submission fails.</p></noscript>
+            {%- set messages = {
+                checking: 'Checking security verification…'|trans({}, 'captcha', language),
+                complete: 'Verification complete. You can send the form.'|trans({}, 'captcha', language),
+                expired: 'Verification expired. Please complete it again.'|trans({}, 'captcha', language),
+                failed: 'Verification could not be completed. Please retry.'|trans({}, 'captcha', language),
+                timeout: 'Verification timed out. Please retry.'|trans({}, 'captcha', language),
+                required: 'Complete security verification before sending. What you wrote has been kept.'|trans({}, 'captcha', language),
+                blocked: 'Security verification could not load. Allow Cloudflare verification and retry. What you wrote has been kept.'|trans({}, 'captcha', language),
+            } -%}
+            <div class="captcha-widget" data-captcha-widget data-site-key="{{ captcha_site_key }}" data-action="{{ captcha_action }}"{% if captcha_widget_language %} data-language="{{ captcha_widget_language }}"{% endif %} data-messages="{{ messages|json_encode }}"></div>
+            <p class="captcha-status" data-captcha-status role="status" aria-live="polite">{{ 'Loading security verification…'|trans({}, 'captcha', language) }}</p>
+            <button class="button button-secondary button-small captcha-retry" type="button" data-captcha-retry hidden>{{ 'Retry verification'|trans({}, 'captcha', language) }}</button>
+            <noscript><p class="captcha-status">{{ 'JavaScript is required for security verification. Turn it on before sending the form.'|trans({}, 'captcha', language) }}</p></noscript>
             <script type="module" src="{{ asset('bundles/cms89captcha/turnstile.js') }}"></script>
         {% endif %}
-        <small class="captcha-privacy">Protected by Cloudflare Turnstile.</small>
+        <small class="captcha-privacy">{{ 'Protected by Cloudflare Turnstile.'|trans({}, 'captcha', language) }}</small>
     </div>
     <link rel="stylesheet" href="{{ asset('bundles/cms89captcha/captcha.css') }}">
 {% endblock %}

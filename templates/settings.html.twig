@@ -1,15 +1,15 @@
 {% extends '@cms/base.html.twig' %}
 {% block title %}CAPTCHA · CMS89{% endblock %}
 {% block body %}
-<div class="page-heading settings-heading"><div><h1>CAPTCHA</h1><p class="muted">Add Cloudflare Turnstile verification to comment submissions.</p></div><a class="button button-secondary" href="{{ path('admin_plugins', plugin_context.plugins|default({})|merge({_fragment: 'plugin-captcha'})) }}">Back to Plugins</a></div>
-<nav class="settings-links" aria-label="Comment tools"><a class="text-link" href="{{ path('admin_comments') }}">Comments</a><a class="text-link" href="{{ path('admin_comment_settings') }}">Comment protection</a><a class="text-link" href="https://developers.cloudflare.com/turnstile/get-started/" target="_blank" rel="noopener noreferrer">Turnstile setup guide ↗</a></nav>
-{% if plugin.enabled and configured %}<div class="notice" role="status"><strong>Active.</strong> New comments require security verification before they are saved or sent for AI moderation.</div>
-{% elseif plugin.enabled %}<div class="form-alert" role="alert"><strong>Verification unavailable.</strong> {{ problem }} New comments remain blocked until configuration is repaired or this plugin is disabled.</div>
+<div class="page-heading settings-heading"><div><h1>CAPTCHA</h1><p class="muted">Ask visitors to pass a Cloudflare Turnstile check before they send a public form.</p></div><a class="button button-secondary" href="{{ path('admin_plugins', plugin_context.plugins|default({})|merge({_fragment: 'plugin-captcha'})) }}">Back to Plugins</a></div>
+<nav class="settings-links" aria-label="CAPTCHA help"><a class="text-link" href="https://developers.cloudflare.com/turnstile/get-started/" target="_blank" rel="noopener noreferrer">Turnstile setup guide ↗</a></nav>
+{% if plugin.enabled and configured %}<div class="notice" role="status"><strong>Active.</strong> Public forms ask for security verification before anything is saved or sent. Sign-in is never checked.</div>
+{% elseif plugin.enabled %}<div class="form-alert" role="alert"><strong>Verification unavailable.</strong> {{ problem }} Public forms stay blocked until the configuration is repaired or this plugin is disabled. Sign-in still works.</div>
 {% elseif configured %}<div class="notice" role="status"><strong>Ready to enable.</strong> Your settings and secret are saved. Enable CAPTCHA in Plugins when you are ready.</div>
 {% else %}<div class="notice" role="status"><strong>Setup needed.</strong> Save your widget keys and allowed hostnames, then enable CAPTCHA in Plugins.</div>{% endif %}
 <section class="card settings-panel">
     <h2>Cloudflare Turnstile</h2>
-    <p class="microcopy">Create a managed widget for this site's hostnames. Verification runs during submission; it does not need a worker. Core rate limits and duplicate protection stay active when this plugin is disabled.</p>
+    <p class="microcopy">Create a managed widget for this site's hostnames. Verification runs when a form is sent; it does not need a worker. The hidden anti-spam field and the comment rate limits stay active when this plugin is disabled.</p>
     {{ form_start(form, {attr:{class:'captcha-settings-form', 'data-admin-unsaved': form.vars.submitted ? 'true' : 'false'}}) }}
         {% if not form.vars.valid %}<div class="form-alert" role="alert">{{ form_errors(form) }}</div>{% endif %}
         {{ form_row(form.siteKey) }}
@@ -23,13 +23,14 @@
 </section>
 <section class="card settings-panel">
     <h2>Test before enabling</h2>
-    <p>Check the saved widget, secret and hostname with a real verification challenge. No comment is created and no AI check runs.</p>
+    <p>Check the saved widget, secret and hostname with a real verification challenge. Nothing is sent or saved.</p>
     <a class="button button-secondary" href="{{ path('admin_captcha_test', plugin_context|default({})) }}">Test saved configuration</a>
 </section>
 <section class="card settings-panel">
     <h2>What visitors experience</h2>
-    <p>Turnstile usually verifies visitors without an interactive puzzle. If verification fails or expires, their comment text stays in the form so they can retry. If Cloudflare cannot be reached, comments are not saved until verification succeeds.</p>
-    <p class="microcopy">The browser contacts Cloudflare to complete the challenge. The server sends the verification token and secret; comment text, usernames, email addresses and the visitor's IP address are excluded from the server verification request.</p>
-    <p class="microcopy">Disabling CAPTCHA preserves its settings and secret and immediately removes verification from comment forms. It does not change existing comments.</p>
+    <p>The check covers comments, account sign-up, password reset and verification email requests, and the forms of plugins such as Contact form and Classifieds. Sign-in is never checked, so nobody is locked out of their account.</p>
+    <p>Turnstile usually verifies visitors without an interactive puzzle. If verification fails or expires, what they wrote stays in the form so they can retry. If Cloudflare cannot be reached, forms are not sent until verification succeeds. A network whose verification fails 30 times in 10 minutes waits before trying again; checks that pass don't count.</p>
+    <p class="microcopy">The browser contacts Cloudflare to complete the challenge. The server sends only the verification token and secret: what visitors write, their usernames, email addresses and IP address are left out of the server's verification request.</p>
+    <p class="microcopy">Disabling CAPTCHA keeps its settings and secret and removes verification from every form at once. Nothing already sent changes.</p>
 </section>
 {% endblock %}
