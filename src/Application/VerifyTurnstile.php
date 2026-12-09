@@ -21,6 +21,7 @@ final readonly class VerifyTurnstile
 
     /**
      * Check a token with Cloudflare. Refusals are UserFacingErrors in English: callers translate them in the `captcha` domain.
+     * A check that could not run, such as when Cloudflare cannot be reached, throws VerificationUnavailable instead.
      *
      * @param string       $action    the action the widget was shown with: a token solved for another form is refused
      * @param list<string> $hostnames
@@ -37,7 +38,7 @@ final readonly class VerifyTurnstile
         }
         if (!in_array($this->environment, ['dev', 'test'], true)
             && (in_array($siteKey, CaptchaPlugin::TEST_SITE_KEYS, true) || in_array($secret, CaptchaPlugin::TEST_SECRETS, true))) {
-            throw new UserFacingError(self::UNAVAILABLE);
+            throw new VerificationUnavailable();
         }
         try {
             $response = $this->http->request('POST', 'https://challenges.cloudflare.com/turnstile/v0/siteverify', [
@@ -45,7 +46,7 @@ final readonly class VerifyTurnstile
             ]);
             $result = $response->toArray();
         } catch (\Throwable) {
-            throw new UserFacingError(self::UNAVAILABLE);
+            throw new VerificationUnavailable();
         }
         if (($result['success'] ?? null) !== true) {
             throw new UserFacingError('Security verification failed or expired. Please complete it again. Nothing was sent.');

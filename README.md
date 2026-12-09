@@ -54,6 +54,8 @@ whose tokens Cloudflare refuses 30 times in 10 minutes (the
 request until the window moves on. A network is an IPv4 address or an IPv6
 /64. Checks that pass never count, so a busy shared network is not held back,
 and a missing token is refused without a request and does not count either.
+Nor do checks Cloudflare cannot answer: an outage holds no network back once
+it ends.
 No client-side checkbox alone is trusted. The public module handles blocked
 scripts, error/expiry callbacks, explicit retry, and browser back/forward-cache
 restoration without retaining a spent token.

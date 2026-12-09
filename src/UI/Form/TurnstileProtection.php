@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace Cms89\Captcha\UI\Form;
 
 use Cms89\Captcha\Application\CaptchaSecret;
+use Cms89\Captcha\Application\VerificationUnavailable;
 use Cms89\Captcha\Application\VerifyTurnstile;
 use Cms89\Captcha\CaptchaPlugin;
+use Cms89\Cms\Forms\Contracts\ClientNetwork;
 use Cms89\Cms\Forms\Contracts\PublicForm;
 use Cms89\Cms\Forms\Contracts\PublicFormProtection;
 use Cms89\Cms\Plugins\Contracts\PluginManager;
@@ -15,7 +17,6 @@ use Symfony\Component\DependencyInjection\Attribute\AsTaggedItem;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\IpUtils;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Contracts\Translation\TranslatorInterface;
@@ -75,12 +76,15 @@ final readonly class TurnstileProtection implements PublicFormProtection
             // a network that keeps sending tokens Cloudflare refuses waits, while people who pass are never counted.
             // Concurrent requests can pass this check together, but no more of them than the server runs at once.
             if ('' !== trim($token)) {
-                $attempts = $this->attempts->create($this->network());
+                $attempts = $this->attempts->create(ClientNetwork::ofAddress($this->requests->getMainRequest()?->getClientIp()));
                 if ($attempts->consume(0)->getRemainingTokens() < 1) {
                     return $this->trans(self::TOO_MANY, $form);
                 }
             }
             $this->verifier->verify($token, $form->purpose, $settings['siteKey'], $settings['hostnames'], $secret);
+        } catch (VerificationUnavailable $unavailable) {
+            // Cloudflare could not be asked, so the token was not refused: an outage counts against nobody.
+            return $this->trans($unavailable->getMessage(), $form);
         } catch (UserFacingError $refusal) {
             $attempts?->consume();
 
@@ -90,14 +94,6 @@ final readonly class TurnstileProtection implements PublicFormProtection
         }
 
         return null;
-    }
-
-    /** The visitor's network: an IPv4 address, or an IPv6 /64, since one IPv6 host usually holds a whole /64. */
-    private function network(): string
-    {
-        $ip = $this->requests->getMainRequest()?->getClientIp();
-
-        return null === $ip ? 'unknown' : IpUtils::anonymize($ip, 0, 8);
     }
 
     /** @return array<string, mixed>|null */
